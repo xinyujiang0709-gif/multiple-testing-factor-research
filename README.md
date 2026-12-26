@@ -7,12 +7,33 @@ corrections to ask how many apparent discoveries survive.
 ## Run
 
 ```bash
-pip install yfinance pandas numpy scipy matplotlib
+pip install -r requirements.txt
 python mt_01_factors.py       # data + factor library + strategy returns  (~3 min)
 python mt_02_tests.py         # bootstrap + DSR + Romano-Wolf             (~1 min)
 python mt_04_costs_effN.py    # transaction costs + effective trial count (~5 min)
 python mt_03_figure.py        # figures
 ```
+
+The computations live in `mt_core.py`; the numbered scripts handle data, printing and
+figures. Nothing in `mt_core.py` touches the network or the filesystem, which is what
+makes it testable.
+
+## Tests
+
+```bash
+pytest
+```
+
+23 tests, synthetic data only, no network, under two seconds. The one that matters is
+`test_false_positive_rate_is_held_near_the_nominal_five_percent`: across 60 panels of
+pure noise, Romano-Wolf flags something in **3%** of them while the naive one-sided
+t-test flags something in **80%**. That gap is the result this project is about,
+restated as an assertion that fails if the correction ever stops working.
+
+The rest cover the backtest mechanics (a perfect signal must make money, last
+week's return must not predict anything, a book that never changes must pay no
+turnover) and the deflation (the bar rises with the number of trials, a Sharpe sitting
+exactly on the bar scores 0.5).
 
 ## Design
 

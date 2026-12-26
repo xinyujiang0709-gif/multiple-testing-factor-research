@@ -1,0 +1,11 @@
+# tested with the versions in the comments
+numpy>=1.26        # 2.1.3
+pandas>=2.0        # 3.0.1
+scipy>=1.11        # 1.15.2
+matplotlib>=3.7    # 3.10.0
+yfinance>=0.2      # 1.4.1
+requests>=2.31
+lxml>=4.9          # pandas.read_html, for the S&P 500 constituent table
+
+# tests only
+pytest>=7.4        # 8.3.4
