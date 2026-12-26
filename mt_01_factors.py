@@ -5,6 +5,7 @@ Multiple Testing and Backtest Overfitting in Factor Research.
 import warnings, pickle
 warnings.filterwarnings('ignore')
 import numpy as np, pandas as pd, yfinance as yf, requests, io
+from mt_core import decile_long_short
 
 START, END = '2010-01-01', '2025-12-31'
 N_STOCKS = 200
@@ -114,25 +115,9 @@ DECILE = 0.1
 
 strat_rets, ics, turns = {}, {}, {}
 for name, f in factors.items():
-    f = f.where(np.isfinite(f))
-    valid = f.notna().sum(axis=1) >= 50
-    fv = f[valid]
-    fw = fwd.reindex(fv.index)
-
-    rk = fv.rank(axis=1, pct=True)
-    long_w = (rk >= 1 - DECILE).astype(float)
-    short_w = (rk <= DECILE).astype(float)
-    long_w = long_w.div(long_w.sum(axis=1).replace(0, np.nan), axis=0)
-    short_w = short_w.div(short_w.sum(axis=1).replace(0, np.nan), axis=0)
-
-    r = (long_w * fw).sum(axis=1, min_count=1) - (short_w * fw).sum(axis=1, min_count=1)
+    r, to, ic = decile_long_short(f, fwd, decile=DECILE)
     strat_rets[name] = r
-
-    # one-way turnover of the combined long/short book, per rebalance
-    net_w = long_w.fillna(0) - short_w.fillna(0)
-    turns[name] = net_w.diff().abs().sum(axis=1) / 2.0
-
-    ic = fv.corrwith(fw, axis=1, method='spearman')
+    turns[name] = to
     ics[name] = ic
 
 R = pd.DataFrame(strat_rets).dropna(how='all')
